@@ -4891,7 +4891,7 @@ var ROLE_SKILLS=[
   // 2026-11-15 先生「最初のスタイルは一個以上取れない」「選ぶ際は、それを警告して」「外せないようにする」: same rules, words and colours as the VTT
   var JIRON_STYLE_COLORS={尊大:'#c99a2e',皮肉屋:'#8a9a2e',暴力:'#d23c3c',情熱:'#f07a2a',無口:'#6f7f96',冷徹:'#4a78d8',誠実:'#e6dcc0',芝居:'#b65ad9',誑し:'#e85a9c',狡猾:'#2f8f6a',卑屈:'#9a7350',狂人:'#d6dc2a',描写:'#8b8f97'};
   function jironChoose(id){
-    if(isGrown()||JIRON.first)return;
+    if(JIRON.first)return;
     var item=jironCatalog().items.find(function(it){return it.id===id&&it.kind==='first';});
     if(!item)return;
     var prompt=item.id==='jiron-roleplay-1'
@@ -4900,7 +4900,7 @@ var ROLE_SKILLS=[
     askConfirm(prompt,'選ぶ','やめる').then(function(ok){if(ok)jironTake(id);});
   }
   function jironTake(id){
-    if(isGrown()||JIRON.first)return;
+    if(JIRON.first)return;
     takeUndo();JIRON.first=id;
     JIRON.items=JIRON.items.filter(function(it){return it.id!==id;});
     JIRON.items.push({id:id,state:'learned',memo:''});
@@ -5029,7 +5029,7 @@ var ROLE_SKILLS=[
         catalog.styles.forEach(function(style){
           choices.filter(function(it){return it.style===style;}).forEach(function(it){
             grid.appendChild(buildCard(it,{
-              onChoose:isGrown()?null:function(){jironChoose(it.id);}
+              onChoose:function(){jironChoose(it.id);}
             }));
           });
         });
