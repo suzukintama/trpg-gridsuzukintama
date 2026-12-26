@@ -1,0 +1,38 @@
+{
+  "blocks": [
+    {
+      "t": "text",
+      "id": "appear",
+      "en": "APPEARANCE",
+      "h": "容姿",
+      "rows": [
+        {
+          "i": "appear",
+          "l": "",
+          "v": "画像参照。穏やかそうに口元は弧を描き、雰囲気は柔らかい。\n体系は華奢な少年。身長も相まって、幼げな印象を与える。\n大きな袖の中には、爆薬や手術器具が入っている。"
+        }
+      ]
+    }
+  ],
+  "chips": [
+    {
+      "i": "affil",
+      "l": "所属・立場",
+      "v": "無所属"
+    }
+  ],
+  "name": "",
+  "handle": "イツカ",
+  "icon": null,
+  "stand": null,
+  "card": false,
+  "title": "新人りぱーどく！",
+  "titleKey": "title_show",
+  "fold": [
+    "BACKGROUND",
+    "NOTE",
+    "UNIQUE",
+    "SKILLS"
+  ],
+  "palette": "current"
+}
