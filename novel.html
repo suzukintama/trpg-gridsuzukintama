@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROLLPLAYING OF SCIENCE FICTION</title>
+<script id="novel-core">
+(() => {
+  function splitNovelMd(md) {
+    const lines = md.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
+    const title = lines.shift().replace(/^# /, '').replace(/^試し書き：/, '').trim();
+    const first = lines.indexOf('---'), last = lines.lastIndexOf('---');
+    const body = lines.slice(first + 1, last > first ? last : undefined);
+    const memo = body.findIndex(line => /^## 書いた人のメモ(?:\s|$)/.test(line));
+    const paras = [];
+    let chunk = '';
+    function flush() { if (chunk) paras.push(chunk); chunk = ''; }
+    for (let line of body.slice(0, memo < 0 ? undefined : memo)) {
+      if (!line.trim()) { flush(); continue; }
+      if (chunk.length + line.length + 1 > 4000) flush();
+      while (line.length > 4000) {
+        const cut = /[\uD800-\uDBFF]/.test(line[3999]) ? 3999 : 4000;
+        paras.push(line.slice(0, cut));
+        line = line.slice(cut);
+      }
+      chunk += (chunk ? '\n' : '') + line;
+    }
+    flush();
+    return { title, paras };
+  }
+  function orderBetween(prev, next) {
+    if (prev == null) return next == null ? 1000 : next - 1000;
+    return next == null ? prev + 1000 : prev / 2 + next / 2;
+  }
+  function sortParas(obj) {
+    return Object.entries(obj).map(([id, p]) => ({ ...p, id, del: !!p.del }))
+      .sort((a,b) => a.o - b.o || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  }
+  function fmtTime(ms) {
+    const d = new Date(ms), pad = n => String(n).padStart(2,'0');
+    return (d.getMonth()+1)+'月'+d.getDate()+'日 '+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+  globalThis.NovelCore = {
+    splitNovelMd, orderBetween, sortParas, fmtTime,
+    fmtDate(value){
+      const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+      return match ? match[1]+'年'+Number(match[2])+'月'+Number(match[3])+'日' : '';
+    },
+    cleanName: s => s.trim().replace(/\r\n|[\r\n]/g,' ').slice(0,20).replace(/[\uD800-\uDBFF]$/, ''),
+    checkText: s => ({ ok: s.length <= 4000, len: s.length }),
+    // Ruby: ｜base《reading》, a kanji run followed by 《reading》, or <ruby>base<rt>reading</rt></ruby>.
+    // Returns [{t}] for plain text and [{t,r}] for a base with its reading.
+    rubyParts(text){
+      const re=/<ruby>([^<>]{1,40})<rt>([^<>]{1,40})<\/rt><\/ruby>|[｜|]([^｜|《》\n]{1,40})《([^《》\n]{1,40})》|([々〆ヶ㐀-鿿豈-﫿]{1,20})《([^《》\n]{1,40})》/g;
+      const out=[];let last=0,m;text=String(text??'');
+      while((m=re.exec(text))){
+        if(m.index>last)out.push({t:text.slice(last,m.index)});
+        out.push({t:m[1]??m[3]??m[5],r:m[2]??m[4]??m[6]});last=re.lastIndex;
+      }
+      if(last<text.length)out.push({t:text.slice(last)});
+      return out;
+    },
+    buildSeed: (paras, by, at) => Object.fromEntries(paras.map((t,i) =>
+      ['p'+String(i+1).padStart(4,'0'), {t,o:(i+1)*1000,by,at}]))
+  };
+})();
+</script>
+<style>
+:root {
+  --bg: #121418;
+  --panel: #191c23;
+  --panel-2: #21252e;
+  --ink: #eae6dd;
+  --muted: #98a0ad;
+  --line: rgba(234,230,221,0.13);
+  --accent: #4ec8d4;
+  --on: #06181a;
+  --warn: #ff4a78;
+  --flash: rgba(78,200,212,0.16);
+  --shadow: 0 4px 18px rgba(0,0,0,0.28);
+  --card-hover: 0 10px 26px rgba(0,0,0,0.42), 0 0 18px rgba(78,200,212,0.12);
+  --sb-track: #121418;
+  --sb-thumb: #313846;
+  --sb-hover: #4ec8d4;
+  --size: 18px;
+  color-scheme: dark;
+}
+:root.light {
+  --bg: #f5f1e8;
+  --panel: #fffdf8;
+  --panel-2: #f7f3ea;
+  --ink: #1e2228;
+  --muted: #5b636e;
+  --line: rgba(30,34,40,0.14);
+  --accent: #0b6d77;
+  --on: #ffffff;
+  --warn: #a40042;
+  --flash: rgba(11,109,119,0.12);
+  --shadow: 0 3px 14px rgba(45,38,24,0.07);
+  --card-hover: 0 8px 22px rgba(45,38,24,0.13);
+  --sb-track: #f5f1e8;
+  --sb-thumb: #cbc4b6;
+  --sb-hover: #0b6d77;
+  color-scheme: light;
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--sb-thumb) var(--sb-track); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--sb-track); }
+::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 4px; border: 1px solid var(--sb-track); }
+::-webkit-scrollbar-thumb:hover { background: var(--sb-hover); }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 110px; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 62%);
+  color: var(--ink);
+  font: 15px/1.65 "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", Meiryo, sans-serif;
+  transition: background-color .2s ease, color .2s ease;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+nav, .bar { max-width: 62rem; margin: auto; padding: 7px 14px; }
+nav, .actions { display: flex; align-items: center; gap: 8px; }
+nav { flex-wrap: wrap; }
+.actions { flex-wrap: wrap; }
+.brand-mark { width: 17px; height: 17px; color: var(--accent); flex: none; opacity: .88; }
+nav strong {
+  flex: 1;
+  min-width: 4ch;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+nav button {
+  min-height: 38px;
+  max-width: 32vw;
+  overflow-wrap: anywhere;
+  padding: 4px 11px;
+  font-size: 13px;
+  background: transparent;
+  transition: border-color .15s, background .15s, color .15s;
+}
+nav button:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+#name { color: var(--accent); border-color: transparent; max-width: 38vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#people { padding-top: 2px; padding-bottom: 7px; font-size: 12px; }
+button, input, textarea { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 7px; }
+button { min-height: 44px; padding: 5px 12px; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+button:active { transform: translateY(1px); }
+.primary, button[aria-pressed=true] { background: var(--accent); color: var(--on); border-color: var(--accent); font-weight: 700; }
+.primary { padding-inline: 20px; }
+.quiet, .meta { color: var(--muted); font-size: 13px; }
+.warn { color: var(--warn); }
+main { font-size: var(--size); max-width: 39em; margin: 1.6rem auto 28vh; padding: 0 20px; }
+h1 {
+  font: 600 1.7em/1.45 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  margin: .2em 0 .35em;
+  padding-bottom: .35em;
+  border-bottom: 1px solid var(--line);
+  letter-spacing: .06em;
+  overflow-wrap: anywhere;
+}
+#title { display: inline; overflow-wrap: anywhere; }
+#title.site {
+  display: block;
+  font-size: 1.4em;
+  line-height: 1.5;
+  letter-spacing: .12em;
+  text-align: center;
+  padding: .5em 0 .75em;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+#title.site::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 2px;
+  background: var(--accent);
+  margin: 12px auto -13px;
+  border-radius: 1px;
+}
+main > [data-act=retitle] { min-height: 32px; padding: 2px 10px; margin-left: 8px; font-size: 13px; vertical-align: middle; color: var(--muted); }
+#date { margin: 6px 0 8px; letter-spacing: .05em; }
+#intro { font: 13px/1.65 "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", Meiryo, sans-serif; color: var(--muted); margin: 0 0 1.4rem; }
+[data-act=top] { min-height: 36px; font-size: 13px; border-style: dashed; background: transparent; margin-bottom: .8rem; transition: border-color .15s, color .15s; }
+[data-act=top]:hover { border-color: var(--accent); color: var(--accent); }
+article {
+  margin: 0 -14px;
+  padding: .42em 14px;
+  border-left: 3px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background .14s ease, border-color .14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+@media(hover:hover) { article:hover { background: color-mix(in srgb, var(--panel) 65%, transparent); } }
+article:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+article.selected { background: var(--panel); border-color: var(--accent); padding-block: .68em; margin-block: .35em; box-shadow: var(--shadow); }
+article.deleted .prose { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.prose, textarea {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--size)/1.95 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  letter-spacing: .02em;
+}
+.prose { min-height: 1em; }
+rt { font-size: .52em; font-family: "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", Meiryo, sans-serif; color: var(--muted); letter-spacing: .04em; user-select: none; }
+.badges { text-align: right; color: var(--accent); font: 12px/1.5 "BIZ UDPGothic", "Yu Gothic UI", Meiryo, sans-serif; }
+.badges:empty { display: none; }
+.flash { animation: arrived 1.2s ease-out; }
+@keyframes arrived { from { background: var(--flash); } }
+@media(prefers-reduced-motion:reduce) { .flash { animation: none; } .catalog button { transition: none; } .catalog button:hover { transform: none; } }
+textarea { width: 100%; padding: 10px 12px; overflow: hidden; resize: none; }
+.editor { margin: .5em 0; padding: 12px; background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; cursor: default; box-shadow: var(--shadow); }
+article .editor { margin: .2em -4px; }
+.editor textarea { background: var(--bg); min-height: 4.5em; display: block; }
+.editor > div.hint { margin: 6px 0 0; }
+.editor > div:not(.actions):not(:empty) { font: 13px/1.6 "BIZ UDPGothic", "Yu Gothic UI", Meiryo, sans-serif; color: var(--muted); margin-bottom: 8px; }
+.editor > div strong { display: block; margin-top: 6px; color: var(--ink); }
+.editor > div .prose { border-left: 2px solid var(--line); padding-left: 10px; color: var(--ink); }
+.editor .actions, article .actions { font: 14px/1.4 "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", Meiryo, sans-serif; gap: 8px; margin-top: 10px; cursor: default; }
+article .actions:empty { display: none; }
+article .actions button { min-height: 44px; }
+article .actions .primary { flex: 1 1 100%; font-weight: 700; }
+article .actions button:not(.primary) { flex: 1 1 auto; background: transparent; }
+article .actions .quiet { flex: 0 0 auto; border-color: transparent; }
+@media(min-width:700px) { article .actions .primary, article .actions button:not(.primary) { flex: 0 0 auto; } }
+.editor .actions .meta { flex: 1 1 auto; }
+.editor .actions .warn { flex: 1 1 100%; font-size: 13px; order: -1; }
+.editor .actions .warn:empty { display: none; }
+dialog {
+  width: min(92vw, 28rem);
+  max-height: 85dvh;
+  overflow: auto;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+}
+dialog::backdrop { background: rgba(6,9,14,0.6); backdrop-filter: blur(4px); }
+dialog h2 { font-size: 16px; margin: 0 0 12px; }
+dialog p { margin: 10px 0 6px; font-size: 13px; color: var(--muted); }
+dialog button { min-height: 40px; margin: 0 6px 6px 0; }
+dialog .close { min-height: 36px; width: 36px; padding: 0; border-color: transparent; background: transparent; font-size: 18px; margin: -8px -8px 0 0; float: right; }
+dialog form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+dialog form input { flex: 1 1 100%; min-height: 44px; font-size: 16px; background: var(--bg); }
+dialog form button { min-height: 44px; margin: 0; }
+dialog label { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; font-size: 14px; }
+dialog input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); vertical-align: middle; }
+input { min-height: 36px; padding: 4px 10px; }
+dialog.sheet { margin: auto auto 0; width: min(100%, 48rem); max-height: 78dvh; border-radius: 14px 14px 0 0; border-bottom: 0; padding-bottom: 28px; animation: rise .18s ease-out; }
+@keyframes rise { from { transform: translateY(12%); } }
+dialog.sheet .prose { font-size: 16px; line-height: 1.85; }
+dialog.sheet > strong { font-size: 12px; color: var(--accent); }
+.entry { border-top: 1px solid var(--line); padding: 12px 0; }
+.entry .meta { margin-bottom: 4px; }
+.entry button { margin-top: 8px; }
+#toast {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel);
+  padding: 9px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 92vw;
+  font-size: 14px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+}
+#toast button { min-height: 36px; color: var(--accent); background: transparent; }
+.catalog { display: grid; gap: 12px; }
+.catalog button {
+  position: relative;
+  text-align: left;
+  min-height: 68px;
+  padding: 15px 42px 15px 20px;
+  font: 600 17.5px/1.55 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  letter-spacing: .04em;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.catalog button::after {
+  content: "›";
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: "BIZ UDPGothic", sans-serif;
+  font-size: 21px;
+  font-weight: 400;
+  color: var(--muted);
+  transition: transform .18s ease, color .18s ease;
+}
+.catalog button:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: var(--panel-2);
+  box-shadow: var(--card-hover);
+}
+.catalog button:hover::after { color: var(--accent); transform: translate(3px, -50%); }
+.catalog small {
+  display: block;
+  margin-top: 4px;
+  font-family: "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: .04em;
+}
+</style>
+<script>
+const NOVEL_FB = {apiKey:'AIzaSyDHn3wNCuO162prkelaeKYu4OBzf5bS0dU',authDomain:'rosf-relmap.firebaseapp.com',projectId:'rosf-relmap',databaseURL:'https://rosf-relmap-default-rtdb.firebaseio.com',appId:'1:550841104063:web:e964dc3cd132f2e213b80a'};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head><body>
+<header><nav><button id="back" hidden>一覧</button><svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><strong id="heading">ROLLPLAYING OF SCIENCE FICTION</strong><button id="name"></button><button id="gm" hidden>GM</button><button id="theme">明るく</button><button id="display">表示</button></nav>
+<div class="bar meta" id="people" hidden></div><div class="bar warn" id="offline" hidden>つながっていない。送った文は、つながったときに届く。</div></header>
+<main><h1 id="title">ROLLPLAYING OF SCIENCE FICTION</h1> <button data-act="retitle" hidden>題を変える</button><div id="date" class="meta" hidden></div><p id="intro">読み込んでいる……</p><button class="quiet" data-act="top" hidden>いちばん上に書き足す</button><section id="rows"></section></main>
+<dialog id="panel"></dialog><aside id="toast" role="status" hidden></aside>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const core = NovelCore, rows = $('#rows'), panel = $('#panel');
+const state = {nid:null,paras:[],pres:[],connected:false};
+window.__novel = {state,core};
+const cid = Array.from(crypto.getRandomValues(new Uint8Array(6)), n=>n.toString(16).padStart(2,'0')).join('');
+const emu = new URLSearchParams(location.search).get('emu');
+const local = ['localhost','127.0.0.1'].includes(location.hostname);
+if (emu !== null && (!local || !/^\d+$/.test(emu) || +emu<1 || +emu>65535)) throw Error('Invalid emulator URL');
+// Offline fallback: if the Firebase SDK could not load, use an inert stub (reads are empty, writes reject).
+function offlineDb(){
+  const fail=()=>Promise.reject(Error('offline'));
+  const ref=path=>{
+    const key=path.split('/').pop()||null, snap={key,val:()=>null,exists:()=>false};
+    let n=0;
+    return {key,
+      child:p=>ref(path+'/'+p), push:()=>ref(path+'/offline'+Date.now().toString(36)+(n++)),
+      on(event,cb){if(event==='value')setTimeout(()=>cb(snap));return cb;}, off(){},
+      once:()=>Promise.resolve(snap), get:()=>Promise.resolve(snap),
+      set:fail, update:fail, remove:fail, onDisconnect:()=>({remove:fail,set:fail})};
+  };
+  return {ref};
+}
+const fbReady = typeof firebase !== 'undefined';
+let db;
+if(fbReady){
+  firebase.initializeApp(emu ? {projectId:'demo-novel',databaseURL:'http://127.0.0.1:'+emu+'?ns=demo-novel'} : NOVEL_FB);
+  db = firebase.database();
+  if(emu) db.useEmulator('127.0.0.1',Number(emu));
+} else db = offlineDb();
+const stamp = fbReady ? firebase.database.ServerValue.TIMESTAMP : {'.sv':'timestamp'};
+let username='', gmKey='', index={}, session=null, selected=null, editor=null;
+state.role='';
+const siteTitle=document.title;
+let toastTimer, grace=true, panelVersion=0;
+const getPref=k=>localStorage.getItem('novel-'+k);
+function pref(k,v){localStorage.setItem('novel-'+k,v); applyPrefs();}
+function applyPrefs(){
+  const light=(getPref('bg')||systemBg())==='light';
+  document.documentElement.classList.toggle('light',light);
+  $('#theme').textContent=light?'暗く':'明るく';
+  $('#gm').hidden=state.role!=='gm';
+  document.documentElement.style.setProperty('--size',({s:'16px',l:'21px'})[getPref('size')]||'18px');
+  $('#name').textContent=username?'名前：'+username:'編集する';
+  if(session) for(const id of session.nodes.keys()) visibility(id);
+  resize();
+}
+function el(tag,text,cls){const e=document.createElement(tag); if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+// Paragraph text goes in as text nodes and <ruby> elements only; nothing is parsed as HTML.
+function fillProse(node,text){
+  node.replaceChildren(...core.rubyParts(text).map(p=>{
+    if(!p.r)return document.createTextNode(p.t);
+    const r=el('ruby',p.t);r.append(el('rt',p.r));return r;
+  }));
+  return node;
+}
+const prose=text=>fillProse(el('div',null,'prose'),text);
+function btn(label,fn,act,cls){const b=el('button',label,cls);if(act)b.dataset.act=act;b.onclick=fn;return b;}
+function hideToast(){clearTimeout(toastTimer);$('#toast').hidden=true;}
+function toast(msg,undo){
+  hideToast();const box=$('#toast');box.replaceChildren(msg);box.hidden=false;
+  if(undo)box.append(btn('戻す',undo,'undel'));toastTimer=setTimeout(hideToast,undo?6000:3000);
+}
+function error(){toast('送れなかった。もう一度やり直してほしい。');}
+function closePanel(){panelVersion++;if(panel.open) panel.close();}
+function openPanel(title,cls=''){
+  closePanel();panel.className=cls;panel.replaceChildren();
+  const x=btn('×',closePanel,null,'close');x.setAttribute('aria-label','閉じる');
+  panel.append(x,el('h2',title));panel.showModal();
+}
+panel.onclick=e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel();}};
+panel.oncancel=e=>{e.preventDefault();closePanel();};
+const systemBg=()=>matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+$('#theme').onclick=()=>pref('bg',document.documentElement.classList.contains('light')?'dark':'light');
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyPrefs);
+const validName=n=>!!n && !/[.#$\[\]\/\u0000-\u001f\u007f]/.test(n);
+async function verify(n){
+  if(!validName(n))return '';
+  if((await db.ref('novel/names/'+n).get()).val()===true)return 'pl';
+  try{await gmUpdate({},n);return 'gm';}catch{return '';}
+}
+function identity(n,role){
+  state.role=role;gmKey=role==='gm'?n:'';
+  username=gmKey?'GM':role?n:'';
+  for(const [key,value] of [['novel-gm',gmKey],['novel-name',role==='pl'?n:'']]){
+    if(value)localStorage.setItem(key,value);else localStorage.removeItem(key);
+  }
+  applyPrefs();if(session)for(const id of session.nodes.keys())showActions(id);
+  presence();
+}
+function gmUpdate(changes,key=gmKey){
+  return db.ref('novel').update({...changes,['gm/'+key+'/stamp']:stamp});
+}
+function docUpdate(s,changes){
+  if(state.role!=='gm')return s.ref.update(changes);
+  return gmUpdate(Object.fromEntries(Object.entries(changes).map(([path,v])=>['docs/'+s.ref.key+'/'+path,v])));
+}
+function namePanel(next){
+  openPanel('編集する');
+  const version=panelVersion,form=el('form'),input=el('input'),message=el('p');input.placeholder='登録されている名前';input.maxLength=20;input.value=gmKey?'':username;
+  const send=el('button','これで始める','primary'),cancel=btn('やめる',closePanel);cancel.type='button';
+  input.oninput=()=>send.disabled=!core.cleanName(input.value);input.oninput();
+  form.append(input,send,cancel);panel.append(el('p','登録されている名前を入れると、書き換えられる。名前は GM が登録する。'),form,message);
+  form.onsubmit=async e=>{
+    e.preventDefault();const n=core.cleanName(input.value);if(!n||send.disabled)return;
+    input.disabled=send.disabled=true;send.textContent='確かめている……';
+    try{
+      const role=await verify(n);if(version!==panelVersion)return;
+      if(role){identity(n,role);closePanel();next?.();return;}
+      message.textContent='その名前は登録されていない。GM に登録を頼む。';
+    }catch{error();}
+    input.disabled=send.disabled=false;send.textContent='これで始める';input.focus();
+  };input.focus();
+}
+async function named(fn){await identityReady;if(username)fn();else namePanel(fn);}
+$('#name').onclick=async()=>{await identityReady;namePanel();};
+$('#display').onclick=()=>{
+  if(panel.open){closePanel();return;}openPanel('表示');
+  for(const [label,key,def,options] of [['字の大きさ','size','m',[['s','小'],['m','中'],['l','大']]],['地の色','bg',systemBg(),[['dark','暗い'],['light','明るい']]]]){
+    const group=el('div');panel.append(el('p',label),group);
+    for(const [value,text] of options){
+      const b=btn(text,()=>{pref(key,value);for(const other of group.children)other.setAttribute('aria-pressed',String(other===b));});
+      b.setAttribute('aria-pressed',String(value===(getPref(key)||def)));group.append(b);
+    }
+  }
+  const label=el('label'),check=el('input');check.type='checkbox';check.checked=getPref('showdel')==='1';
+  check.onchange=()=>pref('showdel',check.checked?'1':'0');label.append(check,'消した段落も出す');panel.append(label);
+};
+function editingPid(){return editor?.pid||'';}
+function presence(){
+  if(session && state.connected && session.armed){
+    const value={n:username,p:editingPid(),at:stamp};
+    session.me.set(value).catch(error);
+  }
+}
+async function arm(s){
+  s.armed=false;
+  try{await s.me.onDisconnect().remove();if(session===s && state.connected){s.armed=true;presence();}}catch{if(session===s)error();}
+}
+function connection(){ $('#offline').hidden=state.connected || grace; }
+setTimeout(()=>{grace=false;connection();},3000);
+db.ref('.info/connected').on('value',snap=>{
+  state.connected=snap.val()===true;connection();
+  if(session){session.armed=false;if(state.connected)arm(session);}
+});
+function visibility(id){
+  const node=session.nodes.get(id);node.hidden=!!session.data[id].del && getPref('showdel')!=='1' && editor?.pid!==id;
+}
+function others(id){return state.pres.filter(p=>p.id!==cid && p.p===id).map(p=>p.n||'観覧者');}
+function badges(id){
+  const node=session.nodes.get(id);if(!node)return;
+  const p=session.data[id], texts=others(id).map(n=>n+'が書いている');
+  if(p.del)texts.push('消した段落（'+p.by+'）');
+  if(session.flashes.has(id))texts.push(session.flashes.get(id).text);
+  node.querySelector('.badges').textContent=texts.join('　');
+}
+function flash(s,id,text){
+  clearTimeout(s.flashes.get(id)?.timer);
+  const node=s.nodes.get(id);node.classList.remove('flash');void node.offsetWidth;node.classList.add('flash');
+  const timer=setTimeout(()=>{s.flashes.delete(id);if(session===s)badges(id);},4000);
+  s.flashes.set(id,{text,timer});badges(id);
+}
+function showActions(id){
+  const node=session?.nodes.get(id);if(!node)return;
+  const p=session.data[id],a=node.querySelector('.actions');a.replaceChildren();
+  node.classList.toggle('selected',selected===id);
+  if(editor)return;
+  if(p.del){
+    a.append(btn('戻す',()=>named(()=>save(id,'undel')),'undel'));
+    if(state.role==='gm')a.append(btn('完全に消す',async()=>{
+      if(!confirm('履歴ごと消える。戻せない。消す？'))return;
+      try{await docUpdate(session,{['paras/'+id]:null,['hist/'+id]:null});toast('完全に消した');}catch{error();}
+    },'purge'));return;
+  }
+  if(selected!==id)return;
+  a.append(btn('書き換える',()=>named(()=>start(id,'edit')),'edit','primary'),
+    btn('この下に書き足す',()=>named(()=>start(id,'add')),'add'),btn('履歴',()=>historyPanel(id),'hist'),
+    btn('消す',()=>named(()=>save(id,'del')),'del','quiet'));
+}
+function select(id){
+  const old=selected;selected=id;showActions(old);showActions(id);
+}
+function receive(s,snap){
+  if(s!==session)return;
+  const id=snap.key,p=snap.val(),old=s.data[id];s.data[id]=p;
+  let node=s.nodes.get(id);
+  if(!node){
+    node=el('article');node.dataset.pid=id;node.tabIndex=0;
+    node.append(el('div','','badges'),el('div','','prose'),el('div','','actions'));
+    const choose=()=>{if(!editor && !getSelection()?.toString())select(selected===id?null:id);};
+    node.onclick=e=>{if(!e.target.closest('button,.editor'))choose();};
+    node.onkeydown=e=>{if(e.target===node && ['Enter',' '].includes(e.key)){e.preventDefault();choose();}};
+    s.nodes.set(id,node);
+  }
+  state.paras=core.sortParas(s.data);
+  if(!old){
+    const next=state.paras[state.paras.findIndex(v=>v.id===id)+1];
+    rows.insertBefore(node,next?s.nodes.get(next.id):null);
+  }
+  fillProse(node.querySelector('.prose'),p.t);node.classList.toggle('deleted',!!p.del);
+  visibility(id);showActions(id);badges(id);
+  if(!s.ready || s.local===id || (old && old.t===p.t && old.by===p.by && !!old.del===!!p.del))return;
+  flash(s,id,p.by+(!old?'が書き足した':p.del?'が消した':old.del?'が戻した':'が書き換えた'));
+  if(editor?.kind==='edit' && editor.pid===id){
+    editor.remote.replaceChildren(el('div','書いているあいだに、'+p.by+'がこの段落を書き換えた。このまま送ると自分の文が残り、'+p.by+'の文は履歴に入る。'),el('strong',p.by+'の文'),prose(p.t));
+  }
+}
+function resize(){if(editor){const t=editor.input;t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}}
+window.addEventListener('resize',resize);
+function peers(){
+  if(!editor)return;
+  const n=others(editor.pid).join('、');
+  editor.peers.textContent=n?n+'もこの段落を書いている。あとから送ったほうの文が残り、前の文は履歴に入る。':'';
+}
+function start(id,kind){
+  if(editor)return;
+  const pid=kind==='edit'?id:session.ref.child('paras').push().key;
+  const initial=kind==='edit'?session.data[id].t:'';
+  const box=el('div',null,'editor'),input=el('textarea'),count=el('span',null,'meta'),warn=el('span',null,'warn');
+  const send=btn(kind==='edit'?'書き換える':'書き足す',submit,'send','primary'), cancel=btn('やめる',()=>dismiss(),'cancel');
+  const remote=el('div'),peer=el('div'),actions=el('div',null,'actions');
+  editor={pid,anchor:id,kind,initial,input,box,remote,peers:peer,send};
+  select(null);const node=session.nodes.get(id);showActions(id);
+  if(kind==='edit'){node.querySelector('.prose').hidden=true;node.append(box);}
+  else if(node)node.after(box);else rows.prepend(box);
+  box.append(peer,remote,input,el('div','ルビは「｜漢字《かんじ》」と書く。','hint'),actions);actions.append(count,warn,send,cancel);input.value=initial;
+  input.oninput=()=>{const {len,ok}=core.checkText(input.value);count.textContent=len.toLocaleString('en-US')+' / 4,000字';
+    warn.textContent=ok?'':'4,000字を超えている。段落を分けてほしい。';send.disabled=!ok || !!editor.busy;resize();};
+  input.onkeydown=e=>{if(!e.isComposing && e.key==='Enter' && (e.ctrlKey||e.metaKey)){e.preventDefault();if(!send.disabled)submit();}};
+  peers();input.oninput();input.focus();presence();
+}
+function dirty(){return editor && editor.initial!==editor.input.value;}
+function dismiss(force=false){
+  if(!editor)return true;
+  if(!force && (editor.busy || (dirty() && !confirm('書きかけの文を捨てる？'))))return false;
+  const {pid,box}=editor;box.remove();editor=null;
+  const node=session?.nodes.get(pid);if(node){node.querySelector('.prose').hidden=false;visibility(pid);showActions(pid);}
+  presence();return true;
+}
+async function submit(){
+  const e=editor;if(!e || e.busy || !core.checkText(e.input.value).ok)return;
+  const t=e.input.value;
+  if(e.kind==='add' && !t){dismiss(true);return;}
+  e.busy=true;e.send.disabled=true;e.input.readOnly=true;
+  const ok=await save(e.pid,e.kind==='edit'&&!t?'del':e.kind,t,e.anchor);
+  if(editor!==e)return;
+  if(ok)dismiss(true);else{e.busy=false;e.input.readOnly=false;e.input.oninput();}
+}
+async function save(id,kind,text,anchor){
+  const s=session,old=s.data[id],changes={};
+  if(kind!=='add' && !old)return false;
+  if((kind==='edit'||kind==='restore') && !old.del && old.t===text)return true;
+  if(kind==='del' && old.del || kind==='undel' && !old.del)return true;
+  let o=old?.o;
+  if(kind==='add'){
+    const pos=anchor?state.paras.findIndex(p=>p.id===anchor):-1;
+    o=core.orderBetween(state.paras[pos]?.o,state.paras[pos+1]?.o);
+  } else {
+    changes['hist/'+id+'/'+s.ref.child('hist/'+id).push().key]={t:old.t,by:old.by,at:old.at};
+  }
+  const p={t:['undel','del'].includes(kind)?old.t:text,o,by:username,at:stamp};
+  if(kind==='del')p.del=true;
+  changes['paras/'+id]=p;
+  try{
+    s.local=id;
+    const write=docUpdate(s,changes);s.local=null;await write;
+    if(s===session){
+      toast(({edit:'書き換えた',add:'書き足した',del:'段落を消した',undel:'段落を戻した',restore:'前の文に戻した'})[kind],
+        kind==='del'?()=>save(id,'undel'):null);
+    }
+    return true;
+  }catch{s.local=null;if(s===session)error();return false;}
+}
+async function historyPanel(id){
+  const s=session;openPanel('この段落の履歴','sheet');const version=panelVersion;
+  panel.append(el('strong','いまの文'),prose(s.data[id].t));
+  try{
+    const snap=await s.ref.child('hist/'+id).get();if(version!==panelVersion)return;
+    const entries=Object.entries(snap.val()||{}).reverse().sort((a,b)=>b[1].at-a[1].at);
+    if(!entries.length)panel.append(el('p','まだ書き換えられていない。'));
+    for(const [,v] of entries){
+      const entry=el('section',null,'entry');entry.append(el('div',v.by+'　'+core.fmtTime(v.at),'meta'),prose(v.t),
+        btn('この文に戻す',()=>named(async()=>{if(await save(id,'restore',v.t))closePanel();}),'restore'));panel.append(entry);
+    }
+  }catch{if(version===panelVersion)error();}
+}
+function leave(){
+  closePanel();hideToast();const s=session;session=null;
+  if(s){for(const [ref,event,cb] of s.listeners)ref.off(event,cb);
+    for(const item of s.flashes.values())clearTimeout(item.timer);
+    s.me.remove().catch(error);}
+  editor=null;selected=null;state.paras=[];state.pres=[];rows.replaceChildren();
+}
+function navigate(id,push=true){
+  if(!dismiss())return false;
+  if(push){const url=new URL(location.href);if(id)url.searchParams.set('n',id);else url.searchParams.delete('n');history.pushState(null,'',url);}
+  route(id);return true;
+}
+async function gmPanel(){
+  openPanel('GM の操作');const version=panelVersion;
+  panel.append(el('h3','書ける人の名前'));
+  const list=el('div'),input=el('input');panel.append(list,input);
+  input.placeholder='PL の名前（20字まで）';input.maxLength=20;
+  async function change(n,value){
+    try{
+      await gmUpdate({['names/'+n]:value,['gm/'+gmKey+'/names/'+n]:value});
+      if(version===panelVersion){toast(value?'登録した':'外した');gmPanel();}
+    }catch{error();}
+  }
+  const add=btn('登録する',()=>change(core.cleanName(input.value),true));
+  input.oninput=()=>{const n=core.cleanName(input.value);add.disabled=!validName(n)||n==='GM'||n===gmKey;};
+  input.oninput();panel.append(add);if(!state.nid)panel.append(btn('小説を足す',()=>titlePanel(true)));
+  try{
+    const names=(await db.ref('novel/gm/'+gmKey+'/names').get()).val()||{};
+    if(version!==panelVersion)return;
+    if(!Object.keys(names).length)list.append(el('p','まだ誰も登録されていない。'));
+    for(const n of Object.keys(names)){
+      const row=el('div',n);row.append(btn('外す',()=>change(n,null)));list.append(row);
+    }
+  }catch{error();}
+}
+$('#gm').onclick=gmPanel;
+function titlePanel(create){
+  const id=state.nid,item=index[id],isGM=state.role==='gm';
+  openPanel(create?'小説を足す':'題を変える');
+  const form=el('form'),title=el('input'),date=el('input');
+  function field(label,input){const wrap=el('label',label);wrap.append(input);form.append(wrap);}
+  title.maxLength=60;title.required=true;title.value=item?.title||'';field('題（60字まで）',title);
+  if(isGM){date.type='date';date.value=item?.date||'';field('卓の日付',date);}
+  const send=el('button',create?'足す':'変える','primary');form.append(send);panel.append(form);title.focus();
+  form.onsubmit=async e=>{
+    e.preventDefault();if(send.disabled||!title.value.trim())return;send.disabled=true;
+    const key=create?'n'+Date.now().toString(36):id;
+    const record=create?{order:Object.keys(index).length?Math.max(...Object.values(index).map(v=>v.order))+1:1}:{...index[id]};
+    record.title=title.value.trim();record.by=username;
+    if(isGM){if(date.value)record.date=date.value;else delete record.date;}
+    try{
+      if(isGM)await gmUpdate({['index/'+key]:record});else await db.ref('novel/index/'+key).set(record);
+      closePanel();toast(create?'小説を足した':'題を変えた');
+    }catch{error();send.disabled=false;}
+  };
+}
+$('[data-act=retitle]').onclick=()=>named(()=>titlePanel(false));
+function metadata(item){
+  $('#heading').textContent=$('#title').textContent=item?.title||siteTitle;
+  $('#date').textContent=core.fmtDate(item?.date);$('#date').hidden=!$('#date').textContent;
+  $('[data-act=retitle]').hidden=!item;$('#title').classList.toggle('site',!item);
+}
+function catalog(){
+  rows.replaceChildren();rows.className='catalog';
+  for(const [key,v] of Object.entries(index).sort((a,b)=>a[1].order-b[1].order)){
+    const b=btn(v.title,()=>navigate(key)),date=core.fmtDate(v.date);
+    if(date)b.append(el('small',date,'meta'));rows.append(b);
+  }
+  if(!rows.childElementCount)rows.append(el('p','まだ小説がない。'));
+}
+function route(id){
+  leave();state.nid=id;const item=id && Object.hasOwn(index,id)?index[id]:null;
+  metadata(item);$('#intro').hidden=!id;
+  $('#back').hidden=!id;$('#people').hidden=!item;$('[data-act=top]').hidden=!item;rows.className='';
+  if(!id){catalog();return;}
+  if(!item){$('#intro').textContent='この小説は見つからない。';rows.append(btn('一覧へ',()=>navigate(null)));return;}
+  $('#intro').textContent='段落を押すと、書き換えたり書き足したりできる。';$('#people').textContent='読み込んでいる……';
+  const ref=db.ref('novel/docs/'+id),s={ref,me:ref.child('pres/'+cid),listeners:[],data:Object.create(null),nodes:new Map(),flashes:new Map(),ready:false};
+  session=s;
+  function listen(path,event,cb){const r=ref.child(path);r.on(event,cb,error);s.listeners.push([r,event,cb]);}
+  for(const event of ['child_added','child_changed'])listen('paras',event,snap=>receive(s,snap));
+  listen('paras','child_removed',snap=>{
+    const id=snap.key;if(session!==s)return;
+    if(editor?.pid===id||editor?.anchor===id)dismiss(true);
+    if(selected===id)selected=null;
+    s.nodes.get(id)?.remove();s.nodes.delete(id);delete s.data[id];state.paras=core.sortParas(s.data);
+  });
+  // A one-shot barrier on the already subscribed query uses the same SDK listen.
+  ref.child('paras').once('value').then(()=>s.ready=true,error);
+  listen('pres','value',snap=>{
+    const previous=state.pres;state.pres=Object.entries(snap.val()||{}).map(([id,v])=>({...v,id}));
+    const names=state.pres.filter(p=>p.id!==cid).map(p=>p.n||'観覧者');
+    $('#people').textContent=names.length?'いま開いている人：'+names.join('、'):'いま開いているのは自分だけ';
+    for(const pid of new Set([...previous,...state.pres].map(v=>v.p).filter(Boolean)))badges(pid);peers();
+  });
+  if(state.connected)arm(s);
+}
+$('#back').onclick=()=>navigate(null);
+$('[data-act=top]').onclick=()=>{if(!editor)named(()=>start(null,'add'));};
+document.addEventListener('click',e=>{if(!editor && !e.target.closest('article,dialog,button') && !getSelection()?.toString())select(null);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && !panel.open){if(editor)dismiss();else select(null);}});
+window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue='';}});
+window.addEventListener('popstate',()=>{
+  if(!navigate(new URLSearchParams(location.search).get('n'),false)){
+    const url=new URL(location.href);url.searchParams.set('n',state.nid);history.pushState(null,'',url);
+  }
+});
+applyPrefs();
+const identityReady=(async()=>{
+  const n=core.cleanName(getPref('gm')||getPref('name')||'');
+  if(n){try{identity(n,await verify(n));}catch{identity('','');}}
+})();
+let routed=false;
+db.ref('novel/index').on('value',snap=>{
+  index=snap.val()||{};
+  const id=new URLSearchParams(location.search).get('n');
+  if(!routed||id!==state.nid||!!session!==!!(id&&index[id])){routed=true;route(id);}
+  else if(id)metadata(index[id]);else catalog();
+},error);
+</script></body></html>

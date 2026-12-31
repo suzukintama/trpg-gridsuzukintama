@@ -1,0 +1,510 @@
+{
+  "blocks": [
+    {
+      "t": "text",
+      "id": "intro",
+      "en": "INTRODUCTION",
+      "h": "自己紹介",
+      "rows": [
+        {
+          "i": "pub_intro",
+          "l": "",
+          "v": "「オレはアサルト・T・アウェイ。イカしてるだろ？ンなまじまじ見て、惚れちまったか？ハハ！！\n\nその男、全身銃火器改造。手持ちには無数の銃つき。歩く兵器庫。ネームド・バレットとはオレのことよぉ！\n仕事は選ばず、報酬次第でどこへでも。腕っぷしには自信アリ！ただし細けぇ仕事は勘弁な。オレの取り柄はド派手な火力だぜぇ！\n\n自由と金と銃が大好きな、しがない傭兵さ。ま、仲良くやろうじゃねぇか！」"
+        }
+      ]
+    },
+    {
+      "t": "text",
+      "id": "appear",
+      "en": "APPEARANCE",
+      "h": "容姿",
+      "rows": [
+        {
+          "i": "appear",
+          "l": "",
+          "v": "身長約185cm。大柄で筋肉質、肩幅が広く、全身に重量感のある義体を備えている。頭部も完全に機械化されており、生身の顔は残っていない。口や舌、呼吸経路だけが残された単眼フルフェイス型の頭部には、角張った装甲と赤いマーキングが施され、後頭部には銃床を思わせるポニーテール状の突起がある。\n\n服装は黒やダークグレーを基調に、赤やオレンジを差し色としたサイバーパンクらしい装い。ロングコートを肩にかけ、ベストを着用。腕周りは露出している。戦闘に特化した高性能義体と荒々しい服装が合わさり、人型兵器を思わせる威圧的なシルエットを形成している。"
+        }
+      ]
+    },
+    {
+      "t": "stats",
+      "en": "STATUS",
+      "h": "ステータス",
+      "sci": [
+        {
+          "i": "st-Strength",
+          "k": "Strength",
+          "j": "筋力・体格",
+          "v": 6,
+          "ex": false
+        },
+        {
+          "i": "st-Constitution",
+          "k": "Constitution",
+          "j": "耐久・生命力",
+          "v": 5,
+          "ex": false
+        },
+        {
+          "i": "st-Intelligence",
+          "k": "Intelligence",
+          "j": "知識・戦術",
+          "v": 2,
+          "ex": false
+        },
+        {
+          "i": "st-Ego",
+          "k": "Ego",
+          "j": "自我・意志",
+          "v": 5,
+          "ex": false
+        },
+        {
+          "i": "st-Nerve",
+          "k": "Nerve",
+          "j": "反射・敏捷",
+          "v": 9,
+          "ex": false
+        },
+        {
+          "i": "st-Chance",
+          "k": "Chance",
+          "j": "運",
+          "v": 3,
+          "ex": false
+        },
+        {
+          "i": "st-Edge",
+          "k": "Edge",
+          "j": "狂気・限界域",
+          "v": 0,
+          "ex": true
+        }
+      ],
+      "fic": [
+        {
+          "i": "st-Firearms",
+          "k": "Firearms",
+          "j": "銃火器技術",
+          "v": 9
+        },
+        {
+          "i": "st-Interface",
+          "k": "Interface",
+          "j": "ネット・ハック技術",
+          "v": 3
+        },
+        {
+          "i": "st-Craft",
+          "k": "Craft",
+          "j": "技術・製作",
+          "v": 3
+        },
+        {
+          "i": "st-Techmed",
+          "k": "Techmed",
+          "j": "医療・応急処置",
+          "v": 1
+        },
+        {
+          "i": "st-Influence",
+          "k": "Influence",
+          "j": "交渉・共感・カリスマ",
+          "v": 1
+        },
+        {
+          "i": "st-Operations",
+          "k": "Operations",
+          "j": "行動・現場対応力",
+          "v": 6
+        },
+        {
+          "i": "st-Neural",
+          "k": "Neural",
+          "j": "機械化適合・処理速度",
+          "v": 7
+        }
+      ],
+      "nums": [
+        {
+          "i": "humanity",
+          "l": "人間性",
+          "v": "50"
+        },
+        {
+          "i": "hum_now",
+          "l": "いまの人間性",
+          "v": "28"
+        },
+        {
+          "i": "ego_eff",
+          "l": "計算後のEgo",
+          "v": "5"
+        },
+        {
+          "i": "hp",
+          "l": "HP（意識）",
+          "v": "20"
+        }
+      ]
+    },
+    {
+      "t": "list",
+      "en": "JIRON",
+      "h": "持論",
+      "rows": [
+        {
+          "n": "謎解きは、暴力の後で",
+          "m": "暴力／最初の持論",
+          "p": "考えるな、物理に任せろ。言葉というのは実に信用ならない道具だ。同じ一言でも、相手の機嫌ひとつで謝罪に聞こえたり挑発に化けたりする。その点、拳骨はいつだって“誠実”だ。顎の芯に一発入ったあとで、「そういう意味だとは思わなかった」と誤解するやつはまずいない。さっきの言い訳のどこまでが本当だったのかという謎解きは、相手が床から這い上がってきてからでも十分に間に合う。\n\n言い訳が半分に減ったら、残りの半分には銃口を添えてやれ。誰もが驚くほど要約の達人になる。おかげで仕事は速くなり、お前の評判はそれより速く路地を回った。近ごろ、行きつけの店に知らない顔が増えて、お前が椅子を引く音だけで周囲の話し声が一段落ちる。誰も言い訳を口にしない。お前がまだ、何も質問していないからだ。"
+        }
+      ]
+    },
+    {
+      "t": "list",
+      "en": "SKILLS",
+      "h": "取得技能",
+      "rows": [
+        {
+          "n": "〈知覚〉",
+          "m": "Lv3",
+          "p": "Intelligence",
+          "d": "生身の五感で、危険や隠された物や尾行にふと気づく技能。誰でもLv1で持ち、同じシーンで続けて振るたびに目標値が1ずつ上がる（腰を据えて探すのは〈隠蔽／発見〉）。"
+        },
+        {
+          "n": "〈精神集中〉",
+          "m": "Lv7",
+          "p": "Ego",
+          "d": "恐怖、幻覚、脅しから来る怯みを振り払い、表情と真意を顔に出さない技能。自分を保つだけで成果は生まず、作業を続けるのは〈集中〉で振る。"
+        },
+        {
+          "n": "〈第六感／直感〉",
+          "m": "Lv1",
+          "p": "Chance",
+          "d": "予感と危険感知の万能技能。判定にレベルを加算し、Lv3で危険感知1ラウンド1回、Lv5で連用＋2、Lv7で不意討ち危険感知−2、Lv9で連用＋1・1場面1回判定なしで奇襲や罠を察知。"
+        },
+        {
+          "n": "〈ライフル〉",
+          "m": "Lv7",
+          "p": "Firearms",
+          "d": "アサルトライフル、カービン、狙撃銃、対物銃を撃つ技能。中距離から長距離で、狙って当てる。"
+        },
+        {
+          "n": "〈ハンドガン〉",
+          "m": "Lv7",
+          "p": "Firearms",
+          "d": "拳銃と短機関銃（SMG）を撃つ技能。抜いてすぐ撃つ速さと、至近での取り回しを受け持つ。"
+        },
+        {
+          "n": "〈ショットガン〉",
+          "m": "Lv7",
+          "p": "Firearms",
+          "d": "散弾銃を撃つ技能。散弾なら3×3マスの中にいる相手すべてに1回の判定で当たり、相手は回避判定を振れない。"
+        },
+        {
+          "n": "〈クイックドロー〉",
+          "m": "Lv6",
+          "p": "Nerve",
+          "d": "銃を素早く抜き先手を取る技能。抜銃無料＋リロード短縮（Lv5以上で1ラウンド2丁）、イニシアチブ＋レベル。1ラウンド目（または先手）の初弾はLv3で目標値−1／Lv7で−2／Lv9で−3＋実効貫通値＋1。"
+        },
+        {
+          "n": "〈集中〉",
+          "m": "Lv5",
+          "p": "Ego",
+          "d": "雑音や動揺に乱されず、自分から始めた張り込みや長い解析を最後まで続ける技能。届かなければその間に起きたことを1つ見落とし、恐怖や幻覚を振り払うのは〈精神集中〉で振る。"
+        },
+        {
+          "n": "〈耐痛〉",
+          "m": "Lv4",
+          "p": "Constitution＋Ego",
+          "d": "痛みの中で、意識と動きを保つ技能。HPが4分の3以下で判定に＋2が乗っているとき、一手だけ＋2なしで動け（食いしばり）、取り押さえに抗うのもこの技能で振る。"
+        },
+        {
+          "n": "〈恐慌抵抗〈クー・ド・グラ〉〉",
+          "m": "Lv4",
+          "p": "Ego＋Edge",
+          "d": "仲間の死や絶望的な戦力差から来るパニックに抗う技能。戦意が崩れて逃げ出すのを防ぐ。"
+        },
+        {
+          "n": "〈踏ん張り／耐衝〉",
+          "m": "Lv4",
+          "p": "Strength＋Constitution",
+          "d": "殴られても爆風に押されても、倒れずに踏みとどまる技能。転倒するほどの衝撃を受けたとき、アクションを使わずに振れる。"
+        },
+        {
+          "n": "〈コンバージョン順応〉",
+          "m": "Lv3",
+          "p": "Constitution＋Neural",
+          "d": "義体を入れた直後の感覚のずれに慣れ、すぐ動けるかを見る技能。持たない者は自動で失敗し、しばらく感覚が混乱する。"
+        },
+        {
+          "n": "〈教育／一般知識〉",
+          "m": "Lv1",
+          "p": "Intelligence",
+          "d": "読み書きと計算、歴史や科学の常識を持っている技能。知りたいことで決まる目標値で振り、同じ問いに合う専門教養の技能を持っているなら、そちらで振る。"
+        },
+        {
+          "n": "〈格闘〉",
+          "m": "Lv7",
+          "p": "Nerve",
+          "d": "素手か、その場にある物で殴る、掴む、投げる技能。組み付きや武器を奪うのもこれで振り、近接の回避判定の土台にもなる。"
+        },
+        {
+          "n": "〈回避〉",
+          "m": "Lv7",
+          "p": "Nerve",
+          "d": "撃ち手の構えと銃口の向きを読み、射線から外れる技能。射撃を受けたときの回避判定に使い、近接の攻撃には使わない。"
+        },
+        {
+          "n": "〈フルオート射撃〉",
+          "m": "Lv3",
+          "p": "Firearms",
+          "d": "バーストとフルオートで撃ち続ける技能。連射は1発ずつ振ってあとの弾ほど目標値が上がり、この技能のレベルぶん、その上がり方が小さくなる。"
+        },
+        {
+          "n": "〈制圧射撃〉",
+          "m": "Lv1",
+          "p": "Firearms",
+          "d": "弾幕を張って、相手を遮蔽に押し込める技能。弾10発とアクション1回で、届いた相手を釘付けにし、回避判定を振れなくする。"
+        },
+        {
+          "n": "〈精密射撃〉",
+          "m": "Lv2",
+          "p": "Firearms",
+          "d": "小さな的・遮蔽の隙間・装甲の継ぎ目を狙う技能。奇数Lvで部位指定軽減（Lv1で−2／Lv3で−3・物撃ち／Lv5で−4・遮蔽−1／Lv7で−5・26m以上−1／Lv9で遮蔽越しも部位指定無視・厚い遮蔽−2）、偶数Lvで部位指定・26m以上の実効貫通値＋1〜＋5。"
+        },
+        {
+          "n": "〈アキンボ〉",
+          "m": "Lv6",
+          "p": "Firearms",
+          "d": "両手の片手銃を1アクションで同時に撃つ技能。奇数Lvで基礎加算減少（Lv1で＋4〜Lv9で＋0）、偶数Lvで分けて撃つ加算（Lv2で＋1・Lv6で＋0）・2丁連射加算（Lv4で＋1・Lv8で＋0）・有効射程（Lv10で50m）が伸びる。"
+        },
+        {
+          "n": "〈ガン＝カタ〉",
+          "m": "Lv3",
+          "p": "Nerve",
+          "d": "銃を手足と同じように扱う至近の武術。避けた瞬間に撃ち返し、間合いが詰まれば銃で殴る。"
+        },
+        {
+          "n": "〈重火器〉",
+          "m": "Lv1",
+          "p": "Firearms",
+          "d": "軽機関銃、グレネードランチャー、ロケットのような重い火器を撃つ技能。移動したラウンドに撃つと目標値に＋2が乗る（Lv5以上なら乗らない）。"
+        }
+      ]
+    },
+    {
+      "t": "list",
+      "en": "ABILITIES",
+      "h": "職業スキル",
+      "rows": [
+        {
+          "n": "ソロ",
+          "m": "メインロール",
+          "p": ""
+        },
+        {
+          "n": "戦域掌握（コンバット・アウェアネス）",
+          "m": "",
+          "p": "1戦闘1回、宣言して「行動を追加する」か「行動を割り込む」のどちらかを選んで得る。その際の判定は有利になる。"
+        },
+        {
+          "n": "常在戦場（バトルカンパニー）",
+          "m": "",
+          "p": "戦闘開始時、基本的に先手側に回れる。一方的な不意打ちを受けない。"
+        },
+        {
+          "n": "名の値段（バトルボーナス）",
+          "m": "",
+          "p": "高名な傭兵として依頼料が高く、敵からも\"あの傭兵だ\"と一目置かれる。フィクサーは高額な配当をしなければならない。"
+        },
+        {
+          "n": "戦士は徒手にて死せず（ザ・ソロ）",
+          "m": "",
+          "p": "自分の番の開始時、相対する敵から最大2体を\"見据える\"。そのラウンド中、見据えた相手に対する戦闘の全描写に有利。／ソロ以外に対して、戦闘面で全ての描写に小さな有利な判定。"
+        }
+      ],
+      "ri": "rolepick"
+    },
+    {
+      "t": "gear",
+      "en": "LOADOUT",
+      "h": "装備・サイバーウェア",
+      "eq": "",
+      "kv": [
+        {
+          "i": "cw_core",
+          "l": "基幹システム・チップ系",
+          "v": "デュアル・スレッド（CS-18）"
+        },
+        {
+          "i": "cw_nerve",
+          "l": "神経系",
+          "v": "シナプス・ブースト"
+        },
+        {
+          "i": "cw_skeleton",
+          "l": "骨格系",
+          "v": "タイタン・ボーン（型番SK-04）"
+        },
+        {
+          "i": "cw_torso",
+          "l": "胴体パーツ",
+          "v": "タイタン・ハル（BOP-24）"
+        },
+        {
+          "i": "cw_arm",
+          "l": "腕部パーツ",
+          "v": "ビッグガン（型番AM-08）（右腕）"
+        },
+        {
+          "i": "cw_waist",
+          "l": "腰部パーツ",
+          "v": "アンカー・ヒップ（WP-16）"
+        },
+        {
+          "i": "cw_exterior",
+          "l": "外装パーツ",
+          "v": "アーマー・プレート"
+        },
+        {
+          "i": "cw_sub",
+          "l": "補助サイバーウェア",
+          "v": "サイレント・ヒート・シンク（AUX-13）"
+        }
+      ],
+      "edge": []
+    },
+    {
+      "t": "list",
+      "en": "ITEMS",
+      "h": "所持品",
+      "rows": [
+        {
+          "n": "インセッタ AR-30「サンダーストーム」",
+          "m": "銃",
+          "p": "【数値】貫通値 13／装弾数 40\n分類：アサルト/ライフル／使用弾：7.7mmリーパー／距離減衰：アサルト/ライフル／特徴：フルオートに対応\nAR-22の銃身と給弾系をさらに太らせ、40発入りの大型弾倉で制圧射撃を押し通すために作られた上位突撃銃だ。インセッタらしい反動制御のおかげでフルオートでも弾幕が散りにくく、遮蔽の裏に張り付いた相手を頭ごと押し下げたまま味方を前に出せる。もっとも9,500 ZCの本体代に加えて7.7mmリーパー弾が面白いように溶けていくため、一晩の派手な撃ち合いで小依頼の報酬がまるごと飛ぶことも珍しくない。分隊の真ん中で火力を引き受ける前衛向けの得物で、弾代をケチりたい仕事人には少しばかり荷が重い。"
+        },
+        {
+          "n": "ノヴァテック「シティ・コール」",
+          "m": "道具",
+          "p": "標準的なホロコール携帯端末"
+        },
+        {
+          "n": "MASTER KEY SHOTGUN「マスターキー・ショットガン」",
+          "m": "銃",
+          "p": "（数値はGM裁量でお願いします🙇）\n「どんな扉も開けてやるぜぇ！心の扉もなぁ！！ ハハハ！！」\n「鍵が掛かっている」「道が塞がっている」「正規の手段では通れない」――そんな些細な問題を解決するために開発された、アサルト・T・アウェイが特注した特殊ショットガン。\nもちろん、あらゆる障害を突破できる万能装備ではない。使用できる状況には制約があり、周囲への影響も無視できない。繊細な作業や精密な制御を求められる場面では、むしろ持ち主の頭痛の種になる。\nこれで用心棒がいる扉は開くかもしれないが、用心棒の心の扉も開くとは限らない。"
+        },
+        {
+          "n": "ロングコート",
+          "m": "衣類",
+          "p": "肩掛けされている真っ黒な革製ロングコート。生地は分厚く、防弾性能がある。差し色には目を引く赤が入っているが、敵の目も引くだろう。"
+        },
+        {
+          "n": "ストリート・ベスト",
+          "m": "衣類",
+          "p": "何の変哲もないベスト。尚、シャツは着ていない。腕に仕込まれた数々の兵器に、袖は邪魔だ。"
+        },
+        {
+          "n": "シックな強化繊維ズボン",
+          "m": "衣類",
+          "p": "容易く破けない丈夫な黒ズボン。"
+        },
+        {
+          "n": "アサルトハンドガン『ガルダ』",
+          "m": "銃",
+          "p": "【数値】貫通値 8／装弾数 12\n分類：ハンドガン／使用弾：9.2mmワスプ／距離減衰：ハンドガン／固有：\"突撃\"用拳銃／発露する暴力性\n旧ドイツの精密工房レーヴェンタールが、室内戦どころか相手の懐へ飛び込む距離を適正射程に据えて組んだ変形拳銃だ。直線的に束ねた鉄板のようなフレームの先端に剣山めいた打撃プレートを備え、撃ち込んだ直後にボタンひとつで白兵用の近接武器へと組み替わる。控えめな口径のわりに本体は重く、反動も暴れやすいから、遠い相手との撃ち合いにはからっきし向かない。それでも弾切れと見て詰めてきた敵へ銃弾以上に痛いお返しを叩き込めるため、腰に吊っているだけで周囲の空気を張り詰めさせる。"
+        }
+      ]
+    },
+    {
+      "t": "kv",
+      "en": "WALLET",
+      "h": "所持金",
+      "rows": [
+        {
+          "i": "zc",
+          "l": "ジリコ（ZC）",
+          "v": "4,550"
+        }
+      ]
+    },
+    {
+      "t": "list",
+      "en": "TRAITS",
+      "h": "選択式固有",
+      "rows": [
+        {
+          "n": "機械の叫び（オーバーロード）",
+          "m": "身体の刻印",
+          "p": "ステータスに関係なく、通常より多くのサイバーウェアを装備できる。／あらゆるタイミングで\"不具合\"が発生し得る。"
+        },
+        {
+          "n": "最初の一人（ファーストキル）",
+          "m": "心の歪み",
+          "p": "戦闘中、冷静さを失わない。恐怖・動揺による判定悪化を受けず、極限の決断で躊躇しない。／戦闘の外では感情がうまく動かない――共感、信頼構築、感情表現に不利。／そしてGMは\"あの一人\"を呼び戻せる。似た顔、似た声、似た状況。あの一人には、家族がいたかもしれない。"
+        }
+      ]
+    },
+    {
+      "t": "text",
+      "id": "wanted",
+      "en": "WANTED",
+      "h": "関係の募集",
+      "rows": [
+        {
+          "i": "wanted",
+          "l": "",
+          "v": "・仕事仲間\n・一方的なファン\n・通いの技師\n・１０年来の友人"
+        }
+      ]
+    }
+  ],
+  "chips": [
+    {
+      "i": "role",
+      "l": "メインロール",
+      "v": "ソロ"
+    },
+    {
+      "i": "role_sub",
+      "l": "職業の呼び名",
+      "v": "ネームド・バレット"
+    },
+    {
+      "i": "affil",
+      "l": "所属・立場",
+      "v": "ソロの傭兵"
+    },
+    {
+      "i": "age",
+      "l": "年齢",
+      "v": "判別できないほど改造している。"
+    },
+    {
+      "i": "gender",
+      "l": "性別",
+      "v": "男"
+    },
+    {
+      "i": "height",
+      "l": "身長",
+      "v": "185cm"
+    }
+  ],
+  "name": "",
+  "handle": "アサルト・T・アウェイ",
+  "icon": "data:image/png;base64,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",
+  "stand": null,
+  "card": false,
+  "title": "ソロ”戻ってくる鉄砲玉”",
+  "titleKey": "title_show",
+  "fold": [
+    "BACKGROUND",
+    "NOTE",
+    "SKILLS",
+    "STATUS",
+    "UNIQUE"
+  ],
+  "palette": "current"
+}
